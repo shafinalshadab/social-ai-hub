@@ -1,0 +1,6 @@
+{
+  "name": "Social AI Hub",
+  "description": "Premium multi-tenant AI-Powered Social Media Management SaaS Platform to analyze images, generate captions, schedule, and publish posts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

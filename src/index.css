@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk", sans-serif;
+  
+  /* Modern premium brand styling variables mapped to Elegant Dark */
+  --color-white: #121214;               /* Elegant dark card background */
+  --color-slate-50: #09090b;             /* Screen background */
+  --color-slate-100: #18181b;            /* Dark elements / list item background */
+  --color-slate-150: #242427;            /* Inner card borders */
+  --color-slate-200: #27272a;            /* Global subtle borders */
+  --color-slate-300: #3f3f46;            /* Accent borders / inputs */
+  --color-slate-400: #71717a;            /* Muted description text */
+  --color-slate-500: #a1a1aa;            /* Regular text color */
+  --color-slate-600: #d4d4d8;            /* Secondary prominent text */
+  --color-slate-700: #e4e4e7;            /* Primary bold text */
+  --color-slate-800: #f4f4f5;            /* Headings and titles */
+  --color-slate-900: #ffffff;            /* Pure white accentuation */
+
+  /* Map blue accents to glowing luxury indigo/violet */
+  --color-blue-50: rgba(99, 102, 241, 0.08);
+  --color-blue-100: rgba(99, 102, 241, 0.15);
+  --color-blue-200: rgba(99, 102, 241, 0.25);
+  --color-blue-500: #818cf8;
+  --color-blue-600: #6366f1;             /* High contrast indigo brand core */
+  --color-blue-700: #4f46e5;
+  --color-blue-800: #4338ca;
+
+  --color-brand-primary: #09090b;
+  --color-brand-accent: #6366f1;
+  --color-brand-accent-hover: #4f46e5;
+}
+
+/* Beautiful custom global scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #09090b;
+  color: #a1a1aa;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.glass-panel {
+  background: rgba(18, 18, 22, 0.7);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark-glass-panel {
+  background: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Custom interactive input focus rings */
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+}

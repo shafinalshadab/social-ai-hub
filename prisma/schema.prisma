@@ -1,0 +1,215 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  COMPANY_OWNER
+  TEAM_MEMBER
+}
+
+enum Permission {
+  CREATOR
+  DESIGNER
+  MANAGER
+  ANALYST
+  APPROVER
+}
+
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  BUSINESS
+  AGENCY
+  ENTERPRISE
+}
+
+enum PostStatus {
+  DRAFT
+  PENDING_APPROVAL
+  SCHEDULED
+  PUBLISHED
+  FAILED
+}
+
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  name          String
+  avatar        String?
+  role          Role         @default(COMPANY_OWNER)
+  permission    Permission?
+  passwordHash  String
+  twoFactorSecret String?
+  isTwoFactorEnabled Boolean @default(false)
+  
+  // Relations
+  businessId    String?
+  business      Business?    @relation(fields: [businessId], references: [id])
+  posts         Post[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Business {
+  id              String           @id @default(uuid())
+  name            String
+  logoUrl         String?
+  website         String?
+  industry        String?
+  plan            SubscriptionPlan @default(FREE)
+  billingPeriod   String           @default("MONTHLY")
+  creditsTotal    Int              @default(50)
+  creditsUsed     Int              @default(0)
+  
+  // Relations
+  users           User[]
+  brandKit        BrandKit?
+  socialAccounts  SocialAccount[]
+  posts           Post[]
+  auditLogs       AuditLog[]
+  notifications   Notification[]
+  invoices        Invoice[]
+  analytics       Analytics[]
+  
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model BrandKit {
+  id                  String   @id @default(uuid())
+  businessId          String   @unique
+  business            Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  logo                String?
+  primaryColor        String   @default("#0f172a")
+  secondaryColor      String   @default("#3b82f6")
+  tone                String   @default("professional")
+  businessDescription String   @db.Text
+  website             String?
+  competitors         String[] @default([])
+  industry            String?
+  
+  updatedAt           DateTime @updatedAt
+}
+
+model SocialAccount {
+  id          String   @id @default(uuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  platform    String   // facebook, instagram, linkedin, twitter, threads, pinterest, tiktok, youtube
+  username    String
+  avatarUrl   String?
+  accessToken String   @db.Text
+  refreshToken String? @db.Text
+  expiresAt   DateTime?
+  status      String   @default("ACTIVE") // ACTIVE, EXPIRED
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([businessId, platform, username])
+}
+
+model Post {
+  id                   String     @id @default(uuid())
+  businessId           String
+  business             Business   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  authorId             String
+  author               User       @relation(fields: [authorId], references: [id])
+  mediaUrl             String?    @db.Text
+  mediaType            String?
+  status               PostStatus @default(DRAFT)
+  platforms            String[]   // e.g. ["facebook", "linkedin"]
+  
+  // AI Output fields
+  facebookCaption      String?    @db.Text
+  instagramCaption     String?    @db.Text
+  threadsCaption       String?    @db.Text
+  twitterCaption       String?    @db.Text
+  linkedinCaption      String?    @db.Text
+  pinterestCaption     String?    @db.Text
+  
+  seoKeywords          String[]
+  hashtags             String[]
+  emojis               String[]
+  callToAction         String?
+  altText              String?    @db.Text
+  suggestedPostingTime String?
+  contentCategory      String?
+  targetAudience       String?
+  productTags          String[]
+  imageQualityScore    Int        @default(0)
+  brandTone            String?
+  viralityScore        Int        @default(0)
+  
+  // Publishing
+  scheduledTime        DateTime?
+  publishedAt          DateTime?
+  failureReason        String?    @db.Text
+  
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+}
+
+model Invoice {
+  id          String   @id @default(uuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id])
+  amount      Float
+  status      String   // PAID, UNPAID, VOID
+  invoiceUrl  String?
+  periodStart DateTime
+  periodEnd   DateTime
+  createdAt   DateTime @default(now())
+}
+
+model Analytics {
+  id              String   @id @default(uuid())
+  businessId      String
+  business        Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  date            DateTime @default(now())
+  platform        String   // facebook, instagram, linkedin, twitter, threads, pinterest, tiktok
+  reach           Int      @default(0)
+  likes           Int      @default(0)
+  comments        Int      @default(0)
+  shares          Int      @default(0)
+  followers       Int      @default(0)
+  engagementRate  Float    @default(0.0)
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  userName   String
+  userRole   String
+  action     String
+  details    String   @db.Text
+  timestamp  DateTime @default(now())
+}
+
+model Notification {
+  id         String   @id @default(uuid())
+  businessId String?
+  business   Business? @relation(fields: [businessId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  title      String
+  message    String
+  type       String   @default("INFO") // INFO, SUCCESS, WARNING, ALERT
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
